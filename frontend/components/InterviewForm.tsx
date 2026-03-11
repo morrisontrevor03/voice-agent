@@ -3,10 +3,39 @@
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 
+type InterviewType = "recruiter" | "informational" | "technical";
+
+const INTERVIEW_OPTIONS: {
+  value: InterviewType;
+  label: string;
+  description: string;
+  duration: string;
+}[] = [
+  {
+    value: "recruiter",
+    label: "Recruiter Screen",
+    description: "Standard phone screening with an HR recruiter. Covers your background, motivation, and basic fit.",
+    duration: "~10–15 min",
+  },
+  {
+    value: "informational",
+    label: "Informational Interview",
+    description: "Casual chat with a company employee to learn about the role and culture. Low pressure.",
+    duration: "~15–20 min",
+  },
+  {
+    value: "technical",
+    label: "Technical Interview",
+    description: "In-depth technical call with an engineer. Covers system design, problem solving, and role-specific skills.",
+    duration: "~30–45 min",
+  },
+];
+
 export default function InterviewForm() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [interviewType, setInterviewType] = useState<InterviewType>("recruiter");
   const [company, setCompany] = useState("");
   const [location, setLocation] = useState("");
   const [jobDescription, setJobDescription] = useState("");
@@ -15,7 +44,7 @@ export default function InterviewForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
 
@@ -32,9 +61,11 @@ export default function InterviewForm() {
     formData.append("location", location);
     formData.append("job_description", jobDescription);
     formData.append("phone_number", phoneNumber);
+    formData.append("interview_type", interviewType);
 
     try {
-      const res = await fetch("/api/start-interview", {
+      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:8000";
+      const res = await fetch(`${backendUrl}/api/start-interview`, {
         method: "POST",
         body: formData,
       });
@@ -54,7 +85,38 @@ export default function InterviewForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Company info */}
+
+      {/* Interview type */}
+      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-3">
+        <h2 className="font-semibold text-gray-800">Interview Type</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {INTERVIEW_OPTIONS.map((opt) => {
+            const selected = interviewType === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setInterviewType(opt.value)}
+                className={`text-left rounded-lg border-2 p-4 transition-colors ${
+                  selected
+                    ? "border-blue-500 bg-blue-50"
+                    : "border-gray-200 hover:border-gray-300"
+                }`}
+              >
+                <p className={`text-sm font-semibold ${selected ? "text-blue-700" : "text-gray-800"}`}>
+                  {opt.label}
+                </p>
+                <p className="text-xs text-gray-500 mt-1 leading-snug">{opt.description}</p>
+                <p className={`text-xs font-medium mt-2 ${selected ? "text-blue-500" : "text-gray-400"}`}>
+                  {opt.duration}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Job details */}
       <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
         <h2 className="font-semibold text-gray-800">Job Details</h2>
 

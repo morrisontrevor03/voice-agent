@@ -26,7 +26,8 @@ export default function ResultsPage() {
 
     const poll = async () => {
       try {
-        const res = await fetch(`/api/call-status/${callId}`);
+        const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:8000";
+        const res = await fetch(`${backendUrl}/api/call-status/${callId}`);
         if (!res.ok) throw new Error("Failed to fetch call status");
         const json: CallStatus = await res.json();
 
